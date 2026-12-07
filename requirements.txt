@@ -1,0 +1,9 @@
+# course/ and tracking/ import only numpy (+ the standard library); pytest runs the checks
+numpy>=2.0
+pytest>=8
+# optional: the same code on an NVIDIA GPU (CuPy as a NumPy drop-in; the engine compiles its CUDA kernels with NVRTC)
+# cupy-cuda12x>=14       # pip install "cupy-cuda12x[ctk]" if the machine has no CUDA toolkit headers
+# optional: data preparation only (data_tools/), never imported by course/ or tracking/
+# opencv-python-headless>=4.8
+# optional: reference checks in the tests (skipped when missing)
+# scipy

@@ -1,0 +1,4 @@
+{
+ "note": "sha256 of checkpoints from runs made before provenance records existed. Empty in the public copy: every checkpoint you train here carries its own provenance.",
+ "checkpoints": {}
+}
