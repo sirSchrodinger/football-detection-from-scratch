@@ -3,10 +3,10 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
-  cpu:
+  tests:
     # the GPU parity and engine tests skip themselves without CuPy
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -15,6 +15,16 @@ jobs:
           cache: pip
       # scipy and OpenCV are only for the reference checks and the data tools; the model code never imports them
       - run: pip install -r requirements.txt scipy opencv-python-headless
-      - run: python -m pytest -q
+      - run: python -m pytest -q --durations=10
+  gradients-and-quickstart:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
       - run: python -m course.tools.gradcheck_report
       - run: python -m examples.quickstart

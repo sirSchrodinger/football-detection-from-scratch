@@ -345,10 +345,34 @@ def max_rel(a, b, k0):
                for k in a)
 
 
+def blas_keeps_bits():
+    """Does appending inputs that are all zero leave the bits of a float32 matmul alone on this machine? With OpenBLAS'
+    AVX-512 kernels yes, with its AVX2 kernels no (they group the sum differently)."""
+    rng = np.random.default_rng(0)
+    for n_out, n_in, extra, n in ((8, 27, 9, 1024), (8, 27, 9, 2048), (16, 27, 9, 500)):
+        w, x = rng.normal(size=(n_out, n_in)).astype("f4"), rng.normal(size=(n_in, n)).astype("f4")
+        w4, x4 = np.hstack([w, np.zeros((n_out, extra), "f4")]), np.vstack([x, np.zeros((extra, n), "f4")])
+        d = rng.normal(size=(n_out, n)).astype("f4")
+        if bits(w @ x) != bits(w4 @ x4) or bits(d @ x.T) != bits((d @ x4.T)[:, :n_in]):
+            return False
+    return True
+
+
+def assert_same_run(a, b, k0):
+    """b (4 channels, D = 0) is a (RGB): the same bits where the BLAS allows it, else rounding only (measured with the
+    AVX2 kernels on 24 Dec: 2.8e-6 after 100 steps). The D column is exactly 0 on every machine."""
+    assert not b[k0][:, 3:].any()
+    if blas_keeps_bits():
+        assert all(bits(a[k]) == bits(b[k]) for k in a if k != k0)
+        assert bits(a[k0]) == bits(np.ascontiguousarray(b[k0][:, :3]))
+    else:
+        assert max_rel(a, b, k0) < 5e-5
+
+
 @pytest.mark.parametrize("data_seed", [5, 10, 11])
 def test_100_steps_with_zero_motion_are_the_rgb_run_bit_for_bit(tmp_path, monkeypatch, data_seed):
     """With D = 0 the D column stays exactly 0. With clipping switched off every other weight is the RGB run's,
-    bit for bit; with the runs' clipping (10) the global norm's float sum may group the stem's squares
+    bit for bit (see assert_same_run); with the runs' clipping (10) the global norm's float sum may group the stem's squares
     differently (its tensor now has zeros between the filters' RGB values), so only near equality is asserted
     there (docs/methods/motion_channel.md §3; measured 11 Oct: 0, 1.4e-6, 2.8e-7 on these three exports)."""
     from course.tools import train_centernet as T
@@ -364,11 +388,11 @@ def test_100_steps_with_zero_motion_are_the_rgb_run_bit_for_bit(tmp_path, monkey
     monkeypatch.setattr(T, "CLIP", 1e30)
     a0 = npz(train(root, tmp_path / "rgb0", 100) / "last.npz")
     b0 = npz(train(root, tmp_path / "zero0", 100, "--motion", str(zero)) / "last.npz")
-    assert all(bits(a0[k]) == bits(b0[k]) for k in a0 if k != k0)
-    assert bits(a0[k0]) == bits(np.ascontiguousarray(b0[k0][:, :3])) and not b0[k0][:, 3:].any()
+    assert_same_run(a0, b0, k0)
     # the other direction: with a real D the column learns and the rest of the network moves with it
     assert np.abs(c[k0][:, 3:]).max() > 1e-4
     assert sum(bits(a[k]) != bits(c[k]) for k in a if k != k0) > len(a) // 2
+    assert max_rel(a, c, k0) > 1e-3      # so the tolerance above can't hide a real difference
     cfg = json.loads((tmp_path / "zero" / "config.json").read_text())
     assert cfg["model"]["in_ch"] == 4 and cfg["motion"]["drop"] == M.DROP_P
     assert "motion" not in json.loads((tmp_path / "rgb" / "config.json").read_text())
@@ -384,8 +408,7 @@ def test_motion_drop_p_reaches_the_training(tmp_path, monkeypatch):
     b = npz(train(root, tmp_path / "all", 20, "--motion", str(rand), "--motion-drop", "1.0") / "last.npz")
     c = npz(train(root, tmp_path / "none", 20, "--motion", str(rand), "--motion-drop", "0.0") / "last.npz")
     k0 = next(k for k in a if a[k].ndim == 4 and a[k].shape[1] == 3 and k.startswith("stem"))
-    assert all(bits(a[k]) == bits(b[k]) for k in a if k != k0) and not b[k0][:, 3:].any()
-    assert bits(a[k0]) == bits(np.ascontiguousarray(b[k0][:, :3]))
+    assert_same_run(a, b, k0)
     assert np.abs(c[k0][:, 3:]).max() > 1e-4
     assert json.loads((tmp_path / "all" / "config.json").read_text())["motion"]["drop"] == 1.0
 

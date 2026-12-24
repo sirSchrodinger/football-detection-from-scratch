@@ -41,13 +41,17 @@ def old_read(path):          # BatchStream.next until 11 Oct, without the int(n_
 
 
 def same_bits(a, b, layout=True):
+    # The comparison is done outside the assert: with CI=true pytest writes the full diff of two byte strings of
+    # several MB, which takes longer than all the other tests together.
     xa, Ta = a
     xb, Tb = b
-    assert rec(xa, layout) == rec(xb, layout)
+    same = rec(xa, layout) == rec(xb, layout)
+    assert same, "x"
     assert list(Ta) == list(Tb)
     for k in Ta:
         assert type(Ta[k]) is type(Tb[k]), k
-        assert rec(Ta[k], layout) == rec(Tb[k], layout), k
+        same = rec(Ta[k], layout) == rec(Tb[k], layout)
+        assert same, k
 
 
 def export(root, n=5, H=120, W=200, motion=False, seed=0):
