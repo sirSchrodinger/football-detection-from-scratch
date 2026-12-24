@@ -68,7 +68,8 @@ numbers, not the held-out test set.
   | 4, four seeds fused (WBF), 26 Nov | 0.918 | 32 validation frames, 315 boxes; 95 % interval 0.867-0.959 |
 
   The November row is a development number like the others: both frame sets were scored many times while I
-  worked. The 32 frames come from 16 venues that aren't in training; five of them, all empty, were left out because there was no
+  worked. I drew 15 of the 32 frames from nothing and corrected a detector's proposals on the other 17, which can favour a
+  similar detector. The 32 frames come from 16 venues that aren't in training; five of them, all empty, were left out because there was no
   camera calibration for them. The four models were fine-tuned in mid-October on 149 frames (1,238 boxes, 55 frames
   empty). They run the way my live version runs them: the pitch is cut into strips so that near and far players
   come out at a similar size, and that part is not in this repo. On the 50 frames of the other rows the same
@@ -141,9 +142,10 @@ This was built together with AI coding agents (Claude, by Anthropic), and I'm gl
 commit in the original repositories carries a Claude co-author line. Who did what:
 
 - **Me:** the project and its direction, the rules (from scratch, no autograd, license-clean), the
-  labels (validation and test frames drawn by hand without any detector suggestion; training frames
-  corrected from a detector's proposals, a step the course allowed as data preparation), deciding
-  what counts as a result, and learning the derivations well enough to defend them.
+  labels (the 50 validation frames and the test frames drawn by hand without any detector suggestion;
+  training frames corrected from a detector's proposals, a step the course allowed as data preparation;
+  the 32-frame set is mixed, see Results), deciding what counts as a result, and learning the
+  derivations well enough to defend them.
 - **The agents:** most of the code, the CUDA kernels, the gradient checks and their negative controls,
   the long training queues, and reviews of each other's work. Many method comparisons were
   preregistered in the original repository before their first run, so that neither an agent nor I could pick
