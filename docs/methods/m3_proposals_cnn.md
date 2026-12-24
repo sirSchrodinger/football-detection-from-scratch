@@ -76,7 +76,7 @@ grid is the safe default.
 
 Count. The number of grid points per scale is
 $\frac{1}{\kappa f_xf_y}\iint dx\,dy/h_p(x,y)^2$. The resampled-area measurement in
-[geometry §c](geometry_regression.md) gives $\iint dx\,dy/h_p^2$ = 108–234 per frame on our six
+geometry §c (not in this repo) gives $\iint dx\,dy/h_p^2$ = 108–234 per frame on our six
 cameras. So:
 - 8,000–17,000 windows per scale at $f_x = 0.25$, $f_y = 0.125$ ($\kappa = 0.43$), i.e.
   24,000–52,000 per frame with three scales;
@@ -125,7 +125,7 @@ which it has the largest IoU, as in R-CNN [Girshick 2014, app. B]:
 | ≥ 0.5 | player | R-CNN fine-tuning and Fast R-CNN foreground [Girshick 2014, app. B; Girshick 2015, §2.3] |
 | [0.3, 0.5) | ignored | R-CNN's SVM "grey zone"; 0.3 chosen by grid search, 0.5 cost 5 mAP points and 0 cost 4 [Girshick 2014, §2.3, app. B] |
 | < 0.3 | background | |
-| ≥ 0.3 with an occ-2 player, or ≥ 50 % of the area inside an ignore region | ignored | ours ([geometry §d](geometry_regression.md)) |
+| ≥ 0.3 with an occ-2 player, or ≥ 50 % of the area inside an ignore region | ignored | ours (geometry §d) |
 
 Fast R-CNN takes background from $[0.1, 0.5)$: "the lower threshold of 0.1 appears to act as
 a heuristic for hard example mining" [Girshick 2015, §2.3]. Try it as an ablation. In our crowds
@@ -177,7 +177,7 @@ proposals whose IoU with a ground-truth box exceeds 0.6, since far-away proposal
 hopeless learning problem", and found that iterating the regression did not help. The
 regression added 3–4 mAP points [Girshick 2014, §3.5, app. C].
 
-Geometry-anchored variant ([geometry §b](geometry_regression.md)): anchor at a foot point,
+Geometry-anchored variant (geometry §b): anchor at a foot point,
 $t_x = (x_f - x_a)/w_a$, $t_y = (y_f - y_a)/h_a$, $t_h = \log(h/h_a)$, $t_r = \log(w/\kappa h)$ with
 $h_a = h_p(x_a, y_a)$. For geometry windows it coincides with R-CNN's up to the reference
 point (feet instead of centre) and the width, which is regressed as an aspect ratio. For blob
@@ -204,7 +204,7 @@ The classifier keeps its 24k parameters and the regressor adds 4.6k. The course'
 | smooth L1, $\beta = 1$ | $d - t$, targets normalised to zero mean, unit variance | $d/\beta$ inside, $\mathrm{sign}$ outside | Fast R-CNN's choice with weight $\lambda = 1$ [Girshick 2015, §2.3] |
 | L1 | $d - t$ | $\mathrm{sign}(d - t)$ | CenterNet found plain L1 better than smooth L1 for its size head (36.3 vs 33.9 AP on COCO) [Zhou 2019, §6.1.1, table 3c] |
 | GIoU / DIoU | decoded box vs ground truth | chain rule through the decoding, [gradients §10.4](gradients.md) | scale-free; GIoU gives no centre gradient when one box contains the other along an axis ([gradients §10.5](gradients.md)), so pair it with L1 on $t_x, t_y$, or use DIoU |
-| Laplace NLL | $d_h - t_h$ with a predicted $u = \log b$ | [gradients §9](gradients.md) | for occluded players ([geometry §d](geometry_regression.md)) |
+| Laplace NLL | $d_h - t_h$ with a predicted $u = \log b$ | [gradients §9](gradients.md) | for occluded players (geometry §d) |
 
 Start with smooth L1 on normalised targets, the published recipe for exactly this
 two-stage setup. Then compare GIoU+L1 and DIoU, looking at AP75 and mAP@[.5:.95]: those

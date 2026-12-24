@@ -138,7 +138,7 @@ network's input, so all players get the benefit. This is one more argument for t
 - Offset target $(x_c/R - i,\ y_c/R - j) \in [0, 1)^2$, L1 loss (as CenterNet).
 
 **Size.** The targets are relative to the camera prior at that cell
-([geometry §b](geometry_regression.md)):
+(geometry §b (not in this repo)):
 
 $$t_h = \log\frac{h}{h_c(\text{cell})},\qquad t_r = \log\frac{w}{\kappa h},\qquad \hat h = h_c\,e^{\hat t_h},\quad \hat w = \kappa\hat h\,e^{\hat t_r}.$$
 
@@ -155,7 +155,7 @@ Gaussian area as a regression sample. Each is weighted by $\log(\text{area})$ ti
 normalised Gaussian value, and it uses a GIoU loss on the decoded box [Liu 2020, eqs. 5–7].
 On canonical tiles a player's ellipse has only a few cells, so the gain is modest; ablate it.
 
-**Occlusion** ([geometry §d](geometry_regression.md)):
+**Occlusion** (geometry §d):
 - For an occ-2 player, multiply the heat-map loss by 0 over its Gaussian support. This is
   the ignore mask; its gradient is checked.
 - Give its size and offset losses weight 0.5, or use the Laplace NLL with a learned scale.
@@ -172,7 +172,7 @@ On canonical tiles a player's ellipse has only a few cells, so the gain is modes
   help with stationary players and dark shirts at night.
   - Implemented (11 Oct) in its simplest form, the three-frame difference of the ±1 s context
     frames, as a fourth input channel whose stem column starts at zero; method 1's GMM
-    probability is the second variant: [motion_channel.md](motion_channel.md),
+    probability is the second variant: motion_channel.md (not in this repo),
     preregistration `docs/prereg/A1-L2-hareket-kanali.md`.
 
 ## 6. FCOS, for comparison
@@ -294,7 +294,7 @@ Unlabelled frames of the training venues can be added to training with pseudo-la
 model: a three-view gate (the score, the A1 motion map, the camera's size law) decides which detections are
 boxes, which are ignored (heat-map mask 0, the mechanism of §3 for ignored players) and where the frame is
 background; the loss is $L_{lab} + 0.5\,L_{ps}$ with separate normalisers. Derivation, worked examples and
-checks: [self_training.md](self_training.md); preregistration: `docs/prereg/S1-L3-oz-egitim-uc-gorus.md`.
+checks: self_training.md (not in this repo); preregistration: `docs/prereg/S1-L3-oz-egitim-uc-gorus.md`.
 
 ## References
 

@@ -8,7 +8,7 @@
 - Scan each foot point only at the scale the camera prior predicts, plus one scale either
   side. On our training cameras that is 33–49× fewer windows than a 10-level-per-octave
   pyramid, and it removes every window at an impossible scale
-  ([geometry_regression.md](geometry_regression.md) §c).
+  (geometry_regression.md (not in this repo) §c).
 - Train two classifiers on the same features:
   - a linear SVM with Pegasos, the Dalal–Triggs baseline, and the classifier for which hard-negative mining is proven to converge;
   - L2-regularised logistic regression, which gives calibrated scores and can take the geometry prior as a log-likelihood term.
@@ -31,7 +31,7 @@ about 3 %. Their best cell width was 6–8 px, "an interesting coincidence as hu
 about 6–8 pixels across in our images" [§6.4]. So a cell should be about one limb wide,
 roughly $h/12$ to $h/16$.
 
-Our players are about 35–220 px tall (5–95 % over six training cameras, [geometry §a.3](geometry_regression.md));
+Our players are about 35–220 px tall (5–95 % over six training cameras, geometry §a.3);
 far players go down to ~20 px. Scaling the whole D&T geometry by ½ gives:
 
 | | Dalal & Triggs | ours |
@@ -287,7 +287,7 @@ $s\,e^{\pm\delta}$:
 $$N_{geo} \propto 3\sum_{y \in \text{foot rows}} W\,s(y)^2.$$
 
 On the six training cameras, with $h_0 = 48$ px and $\lambda = 10$, $N_{pyr}/N_{geo}$ = 33–49
-([geometry_regression.md §c](geometry_regression.md)). The prior has the same effect on
+(geometry_regression.md §c). The prior has the same effect on
 false positives. At a given foot point a pyramid also tries scales at which no player can
 stand there, and each is a chance for a false positive. The geometry scan never tries them.
 
@@ -351,7 +351,7 @@ duplicates are the same player at the two neighbouring scales.
 
 Leaning players at the image sides are a problem only if the real lenses make people lean.
 On 5 of our 6 cameras the width ratio at the sides is within ±0.05 of the centre, so it is a
-small effect ([geometry §a.6](geometry_regression.md)).
+small effect (geometry §a.6).
 
 **Measure:**
 - AP50 and mAP, by height bucket and day/night;

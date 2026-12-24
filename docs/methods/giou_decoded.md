@@ -13,7 +13,7 @@
   checkpoint are those of the code before A3, byte for byte (§8).
 - **Expected effect.** Small: Rezatofighi et al. report AP75 +0.008 on COCO for Faster R-CNN (Tables 5 and 7).
   That is far below what our val-50 can resolve, so the experiment will most likely be "not distinguishable".
-  The value of this item is the derivation, see [docs/prereg/A3-giou-egitim.md](../prereg/A3-giou-egitim.md).
+  The value of this item is the derivation, see docs/prereg/A3-giou-egitim.md (not in this repo).
 
 Code: `course/centernet/giou.py` (decoding, Jacobian, the loss on cells), `course/centernet/loss.py` (`L_giou`,
 weight `"giou"`), `course/tools/train_centernet.py` (`--giou`), `course/tools/recipe_check.py` (a run without the

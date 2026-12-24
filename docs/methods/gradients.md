@@ -3,7 +3,7 @@
 Every loss the three learned methods need, derived step by step, with a finite-difference
 check that was actually run. The checks are self-contained NumPy scripts in
 [`checks/`](checks/) (nothing imported from `course/`, so the formulas here are checked on
-their own); [`checks/results.md`](checks/results.md) is the table they produced. Re-run:
+their own); `checks/results.md` (written by `checks/run_all.py`) is the table they produced. Re-run:
 
 ```bash
 python docs/methods/checks/run_all.py     # ~10 s on CPU, exit 1 on any failure
@@ -339,7 +339,7 @@ dependence", "$t_h$ only through $h$", "$R$ dropped" and "½ dropped": caught (m
 
 ## 11. The per-camera prior fit
 
-Derived in [geometry_regression.md §a.4–a.5](geometry_regression.md): Huber loss on
+Derived in geometry_regression.md §a.4–a.5 (not in this repo): Huber loss on
 $\log h - \log(\beta^\top\phi)$ with gradient $-\sum_i\psi_k(r_i)\phi_i/m_i$, solved by Gauss–Newton
 IRLS; and the empirical-Bayes MAP fit of $\log h = g^\top\phi$ with gradient
 $-\sum_i\psi_k(r_i)\phi_i/\sigma^2 + P(g - \mu)$. Checks: $8.1\times10^{-8}$ and $5.1\times10^{-10}$; both iterations stop
