@@ -17,6 +17,9 @@ How the code enforces them:
 | the checker itself works | `tests/test_gradcheck_negative.py`: deliberately broken backward passes (bias counted twice, flipped conv kernel, a missing BatchNorm term, a 0.1 % ReLU leak, a 0.1 % loss-scale error) must fail. |
 | NumPy and CuPy agree | `tests/test_backend.py` (GPU only, `HALISAHA_TEST_CUPY=1`). |
 
+Some docstrings and notes point to `docs/prereg/`, `reports/` or `MASTER_PLAN`. Those are planning and result files of
+the private working repo; they aren't published.
+
 ## Layout
 
 ```
@@ -44,7 +47,7 @@ proposals/        method 3: method-1 blobs re-anchored with the camera prior + g
 hog/              method 2: HOG (Dalal & Triggs at half scale, trilinear votes, L2-Hys),
                   Pegasos linear SVM with a dual certificate, logistic regression by
                   gradient descent, pyramid or camera-prior windows scored as one
-                  convolution, hard-negative mining (results: reports/m2_hog.md)
+                  convolution, hard-negative mining (docs/methods/m2_hog_linear.md)
 engine/           the training engine on the GPU: our own CUDA kernels (kernels/*.cu, loaded with CuPy's
                   NVRTC) for implicit-GEMM convolution (forward, backward-data, backward-weight; no im2col
                   in memory), batch norm fused with residual add and activation (forward and backward),
@@ -55,10 +58,9 @@ eval/             IoU, NMS, AP (VOC all-point, COCO 101-point), mAP@[.5:.95],
                   ignore regions and height-based size ranges
 io/               .npz frame loading, PNG writer (zlib), box drawing, area+bilinear
                   resampling — NumPy + stdlib
-tools/            gradcheck_report.py, gmm_realdata.py, train_centernet.py, infer_centernet.py,
+tools/            gradcheck_report.py, train_centernet.py, infer_centernet.py,
                   train_hog.py
 tests/            pytest suite (CPU by default)
-docs/             proposal (HTML source + PDF)
 ```
 
 
@@ -92,9 +94,8 @@ opt = FlatAdamW(net.parameters(), lr, weight_decay=1e-4, max_norm=5.0)   # a Seq
 - checks: `tests/test_engine.py` (GPU, `HALISAHA_TEST_CUPY=1`): float64 gradient checks of every kernel with a
   negative control each, float32 parity with the reference code, float16 against float64, the whole network;
   `tests/test_engine_index.py` (CPU): the kernels' im2col index arithmetic emulated in NumPy;
-- trainers: `course.pitchlines.train --engine fast`, `course.tools.train_centernet --engine fast`;
-  measurement: `course.tools.profile_step`;
-  tables from the runs: `python -m course.tools.speed_report`.
+- trainer: `python -m course.tools.train_centernet --engine fast`. The pitch-line trainer and the scripts that made
+  the speed tables are not in this repo.
 
 ## Conventions
 

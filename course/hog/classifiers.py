@@ -128,7 +128,7 @@ def pegasos(X, y, lam, epochs=100, k=16, seed=0, project=True, bias=BIAS, averag
     averaged iterate, and at small lam the last iterate of mini-batch steps fluctuates (on our HOG
     windows, with batches of 256 at lam = 2e-4, its objective moved by up to a factor of 2 between
     epochs). average = 0: the last iterate. Pegasos' bound is O~(R^2 / (lam T)) in the number of steps T,
-    so for a given number of passes small batches converge further (reports/m2_hog.md: batches of 16
+    so for a given number of passes small batches converge further (measured on our windows: batches of 16
     end within 0.2 % of the certified optimum at lam = 1.2e-3 and within 5 % at lam = 1.2e-4)."""
     X = np.asarray(X)
     y = np.asarray(y, np.float64)
