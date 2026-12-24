@@ -346,16 +346,19 @@ def max_rel(a, b, k0):
 
 
 def blas_keeps_bits():
-    """Does appending inputs that are all zero leave the bits of a float32 matmul alone on this machine? With OpenBLAS'
-    AVX-512 kernels yes, with its AVX2 kernels no (they group the sum differently)."""
+    """Does a zero input channel leave the bits of the test network's first convolution (3 -> 4 filters) alone on this
+    machine? With OpenBLAS' AVX-512 kernels yes; with its AVX2 kernels the weight gradient groups its sum differently."""
     rng = np.random.default_rng(0)
-    for n_out, n_in, extra, n in ((8, 27, 9, 1024), (8, 27, 9, 2048), (16, 27, 9, 500)):
-        w, x = rng.normal(size=(n_out, n_in)).astype("f4"), rng.normal(size=(n_in, n)).astype("f4")
-        w4, x4 = np.hstack([w, np.zeros((n_out, extra), "f4")]), np.vstack([x, np.zeros((extra, n), "f4")])
-        d = rng.normal(size=(n_out, n)).astype("f4")
-        if bits(w @ x) != bits(w4 @ x4) or bits(d @ x.T) != bits((d @ x4.T)[:, :n_in]):
-            return False
-    return True
+    rgb, wide = nn.Conv2d(3, 4, 3, 2, 1), nn.Conv2d(4, 4, 3, 2, 1)
+    wide.W.data[:] = 0
+    wide.W.data[:, :3] = rgb.W.data
+    x = rng.random((2, 3, 64, 64), dtype=np.float32)
+    y, y4 = rgb.forward(x), wide.forward(np.concatenate([x, np.zeros_like(x[:, :1])], 1))
+    d = rng.normal(size=y.shape).astype(np.float32)
+    for m in (rgb, wide):
+        m.W.grad[:] = 0
+        m.backward(d)
+    return bits(y) == bits(y4) and bits(rgb.W.grad) == bits(wide.W.grad[:, :3])
 
 
 def assert_same_run(a, b, k0):
